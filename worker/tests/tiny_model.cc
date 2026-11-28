@@ -53,6 +53,9 @@ std::string write_tiny_model(const std::string& dir, const std::string& name,
   }
   specs.push_back({"output_norm.weight", n_embd, 0, true});
   specs.push_back({"output.weight", n_embd, o.n_vocab, false});
+  if (o.rope_freqs) {
+    specs.push_back({"rope_freqs.weight", o.n_embd / o.n_head / 2, 0, true});
+  }
 
   size_t bytes = 1 << 16;
   for (const Spec& s : specs) {
@@ -75,6 +78,9 @@ std::string write_tiny_model(const std::string& dir, const std::string& name,
   gguf_set_val_u32(gguf, "llama.attention.head_count_kv", o.n_head_kv);
   gguf_set_val_f32(gguf, "llama.rope.freq_base", 10000.0f);
   gguf_set_val_f32(gguf, "llama.attention.layer_norm_rms_epsilon", 1e-5f);
+  if (!o.rope_scaling_type.empty()) {
+    gguf_set_val_str(gguf, "llama.rope.scaling.type", o.rope_scaling_type.c_str());
+  }
 
   for (const Spec& s : specs) {
     ggml_tensor* t = s.ne1 == 0 ? ggml_new_tensor_1d(ctx, GGML_TYPE_F32, s.ne0)

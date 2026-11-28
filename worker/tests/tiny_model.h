@@ -15,6 +15,8 @@ struct TinyModelOptions {
   uint32_t n_ctx = 64;
   uint32_t seed = 1;
   bool wrong_ffn_down_shape = false;
+  bool rope_freqs = false;          // add a Llama 3 style rope_freqs.weight tensor
+  std::string rope_scaling_type;    // set llama.rope.scaling.type when not empty
 };
 
 // Writes a randomly initialised Llama GGUF as <dir>/<name> and returns the path.
