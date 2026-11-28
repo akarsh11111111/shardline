@@ -132,7 +132,10 @@ def _generate(args: argparse.Namespace) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
+    from shardline import __version__
+
     parser = argparse.ArgumentParser(prog="shardline")
+    parser.add_argument("--version", action="version", version=f"shardline {__version__}")
     commands = parser.add_subparsers(dest="command", required=True)
 
     stats = commands.add_parser("stats", help="show a worker's devices and memory")

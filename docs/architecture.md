@@ -17,7 +17,7 @@ The machines:
 - herb: HP Omen 16, RTX 3050 Laptop 4 GB, driver 595.99.02, CUDA 12.8, Ubuntu 24.04.
 - The link between them: Wi-Fi with Tailscale. The LAN path is blocked by herb's firewall.
 
-**Correctness** (`spike/compare.py`, reference = HF fp32 CPU):
+**Correctness** (`scripts/compare.py`, reference = HF fp32 CPU):
 
 | Engine run | Greedy tokens | Top-1 | Max abs Δlogit | KL mean / max |
 |---|---|---|---|---|
@@ -108,4 +108,4 @@ These are the spike's numbers, reproduced through gRPC between separate processe
 - The transport benchmark (gRPC streaming against framed raw TCP with injected latency) and a speed measurement across two machines, so the pivot rule is not evaluated yet.
 - The worker trusts the file it finds under a digest. The coordinator hashes a model when it adds it, but the worker does not verify it on load.
 - The worker has no authentication, so a worker that listens beyond loopback accepts calls from anyone who can reach it.
-- Quantized weights, Llama 3 RoPE scaling and Qwen2 biases are as untested as in the spike.
+- Quantized weights and Qwen2 biases are as untested as in the spike. RoPE scaling (Llama 3.1 and later) is not implemented, and the worker refuses such models at load instead of running them wrong.

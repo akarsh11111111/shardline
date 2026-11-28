@@ -287,6 +287,26 @@ TEST_F(TinyModelTest, RefusesAMissingOrDamagedModel) {
   expect_error(ErrorKind::kNotFound, [&] { load_ggml_backend(garbage); });
 }
 
+TEST_F(TinyModelTest, RefusesRopeScalingItDoesNotImplement) {
+  TinyModelOptions freqs;
+  freqs.rope_freqs = true;
+  ShardSpec llama3 = spec();
+  llama3.model_path = write_tiny_model(dir_, "freqs.gguf", freqs);
+  expect_error(ErrorKind::kInvalidArgument, [&] { load_ggml_backend(llama3); });
+
+  TinyModelOptions linear;
+  linear.rope_scaling_type = "linear";
+  ShardSpec scaled = spec();
+  scaled.model_path = write_tiny_model(dir_, "linear.gguf", linear);
+  expect_error(ErrorKind::kInvalidArgument, [&] { load_ggml_backend(scaled); });
+
+  TinyModelOptions none;
+  none.rope_scaling_type = "none";
+  ShardSpec plain = spec();
+  plain.model_path = write_tiny_model(dir_, "none.gguf", none);
+  EXPECT_NO_THROW(load_ggml_backend(plain));
+}
+
 TEST_F(TinyModelTest, ThreadCountDoesNotChangeTheResult) {
   ShardSpec one = spec();
   one.threads = 1;

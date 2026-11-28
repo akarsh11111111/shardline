@@ -1,0 +1,37 @@
+name: Greetings
+
+# Welcomes someone on their first issue or first pull request.
+# pull_request_target lets this comment on PRs from forks. It is safe here
+# because the job never checks out or runs the PR's code.
+on:
+  issues:
+    types: [opened]
+  pull_request_target:
+    types: [opened]
+
+permissions: {}
+
+jobs:
+  greeting:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: actions/first-interaction@1c4688942c71f71d4f5502a26ea67c331730fa4d # v3.1.0
+        with:
+          issue_message: |
+            Hi, and thanks for opening your first issue on shardline! 👋
+
+            Shardline is pre-alpha, so bug reports and rough edges are especially useful. If it's a bug, the OS, the backend (CPU, Metal or CUDA), the model and the exact command make it much easier to reproduce.
+
+            If you'd like to work on an existing issue, comment there and outline your approach before you start, so nobody duplicates work.
+          pr_message: |
+            Thanks for your first pull request to shardline! 🎉
+
+            Before review, please check that:
+            - `uv run pytest` passes, plus `scripts/e2e_smoke.sh --backend cpu` if you touched the worker or the pipeline
+            - the PR links the issue it addresses (`Closes #N`)
+
+            I'll take a look soon. Questions are welcome right here in the PR.

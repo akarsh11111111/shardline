@@ -394,6 +394,16 @@ class GgmlBackend final : public Backend {
       fail(ErrorKind::kInvalidArgument,
            "unsupported architecture '" + name + "', only llama is supported");
     }
+    // Llama 3.1+ files say "llama" but rescale RoPE frequencies. The engine runs plain RoPE,
+    // so it would load them and generate subtly wrong output; refuse instead.
+    int64_t scaling = gguf_find_key(gguf_, "llama.rope.scaling.type");
+    bool scaled = scaling >= 0 && gguf_get_kv_type(gguf_, scaling) == GGUF_TYPE_STRING &&
+                  std::string(gguf_get_val_str(gguf_, scaling)) != "none";
+    if (scaled || gguf_find_tensor(gguf_, "rope_freqs.weight") >= 0) {
+      fail(ErrorKind::kInvalidArgument,
+           "the model uses RoPE scaling (as Llama 3.1 and later do), which is not supported yet; "
+           "see https://github.com/visheshrwl/shardline/issues/8");
+    }
 
     model_.n_layer = get_u32(gguf_, "llama.block_count");
     model_.n_embd = get_u32(gguf_, "llama.embedding_length");

@@ -90,6 +90,27 @@ Give `--stage` once per worker and `--cuts` the layers where the later ones star
 
 To make a worker discoverable from other machines, run it with `--listen 0.0.0.0:50051 --advertise` and use `uv run shardline discover`. This exposes an unauthenticated control port to your network, so only do it on a network you trust. On macOS the application firewall asks whether `shardline-worker` may accept incoming connections.
 
+## Which models work
+
+The engine runs GGUF files whose architecture is `llama`. What has been checked:
+
+| Model | Status |
+|---|---|
+| TinyLlama 1.1B Chat v1.0, F16 or F32 | Tested: matches Hugging Face, and a split across workers matches a single worker bit for bit, on the CPU and on Metal |
+| Other `llama` models without RoPE scaling (Llama 2, Llama 3.0 and their fine-tunes), F16 or F32 | Should run; not yet compared with Hugging Face |
+| Quantized files (Q8_0, Q4_K_M, ...) | May load; nothing has run them yet ([#8](https://github.com/visheshrwl/shardline/issues/8)) |
+| Llama 3.1, 3.2 and 3.3 | Refused at load: they need RoPE scaling, which isn't implemented yet ([#8](https://github.com/visheshrwl/shardline/issues/8)) |
+| Qwen2, Gemma, Phi and other architectures | Refused at load: only `llama` is supported |
+
+Most GGUF downloads on the Hugging Face Hub are quantized. For the tested path, convert TinyLlama to F16 yourself with llama.cpp's converter at the pinned release (see [Reproducing](docs/architecture.md#reproducing) for the full steps):
+
+```bash
+git clone --depth 1 --branch b11960 https://github.com/ggml-org/llama.cpp .cache/llama.cpp
+uv sync --extra oracle
+uv run --with ./.cache/llama.cpp/gguf-py --with sentencepiece python .cache/llama.cpp/convert_hf_to_gguf.py \
+  <path to the TinyLlama/TinyLlama-1.1B-Chat-v1.0 snapshot> --outtype f16 --outfile tinyllama-f16.gguf
+```
+
 ## Repository layout
 
 ```
@@ -109,6 +130,10 @@ tests/                pytest suite
 4. Health checks, metrics, failure detection, graceful drain
 5. mTLS cluster join, content-addressed weight delivery, Docker image for Linux/NVIDIA, Homebrew tap for macOS
 6. Reproducible benchmarks against a single device and existing distributed runtimes
+
+## Contributing
+
+Contributions are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) covers building, the checks a PR needs and how to pick up an issue. Please report security problems privately, as described in [SECURITY.md](SECURITY.md).
 
 ## License
 
