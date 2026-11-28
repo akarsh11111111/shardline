@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/visheshrwl/shardline/security/advisories/new
+    about: Report it privately, not as a public issue.
+  - name: Architecture and spike results
+    url: https://github.com/visheshrwl/shardline/blob/main/docs/architecture.md
+    about: Measurements, design decisions and open questions. Worth reading before proposing a change to the engine or protocol.

@@ -1,0 +1,154 @@
+name: Bug report
+description: Something in the worker, coordinator, protocol or a release doesn't work as documented.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report this. shardline is pre-alpha, so the exact commands and versions matter more than usual.
+
+        **Security issues** (for example something reachable through the worker's unauthenticated gRPC port) should not be filed here. Use the security link on the previous page instead.
+
+  - type: checkboxes
+    id: preflight
+    attributes:
+      label: Before you file
+      options:
+        - label: I searched [existing issues](https://github.com/visheshrwl/shardline/issues?q=is%3Aissue) and this isn't a duplicate.
+          required: true
+        - label: I'm on the latest release or on `main`.
+          required: true
+
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      description: Where does it go wrong? Pick your best guess.
+      options:
+        - Worker (C++, gRPC service, devices, discovery)
+        - Engine (ggml stage, numerics, model architectures)
+        - Coordinator (Python pipeline, CLI)
+        - Protocol (shardline.v1 / wire behaviour)
+        - Packaging (release tarball, wheel, install)
+        - CI / tests
+        - Not sure
+    validations:
+      required: true
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you saw, including the full error message or traceback.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      description: The exact commands, in order, including how each worker was started (`--listen`, `--model-dir`, preset) and the `shardline generate` line with its `--stage` and `--cuts`.
+      placeholder: |
+        1. worker/build/metal/shardline-worker --listen 127.0.0.1:50051 &
+        2. worker/build/metal/shardline-worker --listen 127.0.0.1:50052 &
+        3. uv run shardline generate --model <sha256> --stage 127.0.0.1:50051 --stage 127.0.0.1:50052 --cuts 11 --tokens 1,15043,3186
+        4. ...
+      render: shell
+    validations:
+      required: true
+
+  - type: dropdown
+    id: backend
+    attributes:
+      label: Backend(s)
+      description: Every backend involved in the failing run.
+      multiple: true
+      options:
+        - CPU
+        - Metal (Apple GPU)
+        - CUDA (NVIDIA)
+        - None, the worker was built with -DSHARDLINE_GGML=OFF
+    validations:
+      required: true
+
+  - type: dropdown
+    id: topology
+    attributes:
+      label: Topology
+      options:
+        - One worker
+        - Several workers on one machine (loopback)
+        - Workers on several machines
+    validations:
+      required: true
+
+  - type: textarea
+    id: machines
+    attributes:
+      label: Machines
+      description: One line per machine. Give the OS and version, the CPU or chip, RAM, the GPU and driver/CUDA version, and how the machines are connected (Ethernet, Wi-Fi, Tailscale, Thunderbolt).
+      placeholder: |
+        Mac: macOS 27.2.1, Apple M5, 16 GB
+        Linux: Ubuntu 24.04, RTX 3050 Laptop 4 GB, driver 595.99.02, CUDA 12.8
+        Link: Wi-Fi via Tailscale
+    validations:
+      required: true
+
+  - type: textarea
+    id: versions
+    attributes:
+      label: Versions
+      description: |
+        Paste the output of:
+        `shardline-worker --version` (each worker)
+        `shardline --version`
+        `git rev-parse --short HEAD` (if built from source)
+      render: text
+    validations:
+      required: true
+
+  - type: textarea
+    id: stats
+    attributes:
+      label: "`shardline stats` output"
+      description: Run `uv run shardline stats <host:port>` against each worker in the run.
+      render: text
+
+  - type: textarea
+    id: model
+    attributes:
+      label: Model
+      description: The model, architecture and weight type (for example TinyLlama 1.1B, F16 GGUF), and where it came from or how it was converted. Leave blank if no model was loaded.
+
+  - type: dropdown
+    id: smoke
+    attributes:
+      label: Does `scripts/e2e_smoke.sh --backend cpu` pass on this machine?
+      description: It separates a broken build from a problem in your setup.
+      options:
+        - "Yes"
+        - "No"
+        - Didn't run it / doesn't apply
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Worker stderr and coordinator output around the failure. It's formatted automatically, so there's no need for backticks.
+      render: text
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Anything else
+      description: When it started, what you've already ruled out, and whether it's a numeric divergence (if so, include the `scripts/compare.py` output).

@@ -1,0 +1,78 @@
+name: Feature request
+description: Propose a capability, backend, model architecture or workflow shardline should support.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Check the [roadmap](https://github.com/visheshrwl/shardline#roadmap) and [open issues](https://github.com/visheshrwl/shardline/issues) first. Much of what's planned already has an issue you can join.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What you're trying to do and what stops you today. Describe the use case before the solution.
+      placeholder: I have a 4090 box and two M-series Macs, and I want to serve a 70B model that doesn't fit on any one of them, but...
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: What should happen, and how you'd use it (a command, a flag, an API call).
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      multiple: true
+      options:
+        - Engine (numerics, model architectures, quantization)
+        - Worker (gRPC service, devices, discovery)
+        - Coordinator (pipeline, planner, CLI, serving API)
+        - Protocol (shardline.v1)
+        - Performance
+        - Security (auth, encryption, trust)
+        - Packaging / install
+        - Docs
+    validations:
+      required: true
+
+  - type: textarea
+    id: impact
+    attributes:
+      label: Impact on the design
+      description: |
+        Answer what applies:
+        - Does it change `shardline.v1` (new fields, a breaking change)?
+        - Does it affect correctness? Today every split is bit-exact with a single worker on the same backend, and close to Hugging Face across backends.
+        - Does it change what crosses the network per token (latency, bandwidth)?
+        - Is it specific to one platform (macOS/Metal, Linux/CUDA)?
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Other approaches, workarounds you use now, or how other runtimes (llama.cpp RPC, exo, vLLM, ...) handle it.
+
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence
+      description: Measurements, papers, prior art or links that support the idea. Numbers from your own hardware are especially welcome.
+
+  - type: dropdown
+    id: contribute
+    attributes:
+      label: Would you like to implement this?
+      description: If yes, share your approach in a comment before writing code, so we can agree on the design first.
+      options:
+        - Yes, I'd like to work on it
+        - Maybe, with some guidance
+        - No, just suggesting it
+    validations:
+      required: true
