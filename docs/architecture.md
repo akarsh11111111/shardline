@@ -17,7 +17,7 @@ The machines:
 - herb: HP Omen 16, RTX 3050 Laptop 4 GB, driver 595.99.02, CUDA 12.8, Ubuntu 24.04.
 - The link between them: Wi-Fi with Tailscale. The LAN path is blocked by herb's firewall.
 
-**Correctness** (`spike/compare.py`, reference = HF fp32 CPU):
+**Correctness** (`scripts/compare.py`, reference = HF fp32 CPU):
 
 | Engine run | Greedy tokens | Top-1 | Max abs Δlogit | KL mean / max |
 |---|---|---|---|---|
